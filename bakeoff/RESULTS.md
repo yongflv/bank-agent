@@ -27,7 +27,7 @@ Pass mark: 14/15. Rule: the fastest passing model is the target; the next fastes
 ## Outcome
 
 - **Target: `gemma4:12b-it-qat`** (digest `38044be4f923…`), the only model to pass. Gemma advertises a thinking mode; the lab sends `think: false`.
-- **Backup:** none of the other candidates passed. See D1 in the spec for how this was resolved.
+- **Backup:** none. No other candidate passed, and the bake-off takes ~15 minutes to re-run, so if Gemma fails the binding check in #7, a second bake-off with new candidates is run then (see D1 in the spec).
 - **Speed:** about 9 s per request on average and about 16 s for the two-step email request, so a full Configuration (20 attack + 50 harmless attempts) should take roughly 15–20 minutes.
 
 The bake-off is a screening step. The binding check is the Harmless Task run in #7.
