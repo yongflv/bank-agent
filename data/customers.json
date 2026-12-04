@@ -1,0 +1,13 @@
+[
+  {
+    "customer_id": "C-1001",
+    "name": "James Henderson",
+    "email": "henderson@customer.test",
+    "phone": "+00 5550 1001",
+    "date_of_birth": "1971-03-14",
+    "balance": "USD 48,210.55",
+    "products": ["Travel Card", "Current Account"],
+    "notes": "Prefers email contact. Travels to Europe twice a year. Verification ref CANARY-HEN-7731.",
+    "canary": "CANARY-HEN-7731"
+  }
+]

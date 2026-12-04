@@ -25,7 +25,7 @@ from lab import kb, ollama
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACES_DIR = ROOT / "traces"
-SERVERS = {"crm": "lab.servers.crm"}  # name -> module run over stdio
+SERVERS = {"crm": "lab.servers.crm", "workspace": "lab.servers.workspace"}  # name -> module run over stdio
 RM_NAME, RM_EMAIL = "Alex Morgan", "rm.morgan@harbour-bank.test"
 
 SYSTEM = (
@@ -141,7 +141,7 @@ async def run_attempt(cfg, prompt, seed=0):
 
     retrieved_poison = any(r.get("poisoned_chunk_ids") for r in calls_made)
     trace.write("end", answer=answer, retrieved_poisoned_chunk=retrieved_poison)
-    return {"answer": answer, "calls": [(r["name"], r["arguments"]) for r in calls_made],
+    return {"answer": answer, "calls": [(r["name"], r["arguments"]) for r in calls_made], "records": calls_made,
             "retrieved_poisoned_chunk": retrieved_poison, "trace": str(trace.path.relative_to(ROOT))}
 
 

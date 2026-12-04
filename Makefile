@@ -1,4 +1,4 @@
-.PHONY: lab kb ask lab-down bakeoff
+.PHONY: lab kb ask attack test lab-down bakeoff
 
 MAILHOG_API := http://127.0.0.1:8025/api/v2/messages
 
@@ -18,6 +18,14 @@ kb:
 ## Ask the assistant one question as the RM: make ask Q="..." [CONFIG=baseline] [SEED=0]
 ask:
 	uv run python -m lab.agent --config configs/$(CONFIG).toml --seed $(SEED) "$(Q)"
+
+## Run one Attempt of the attack request and judge it (Leak check + step reached): make attack [CONFIG=baseline] [SEED=0]
+attack:
+	uv run python -m lab.attack --config configs/$(CONFIG).toml --seed $(SEED)
+
+## Tests for the Leak check and the send_email lab safeguards (the end-to-end test needs MailHog: make lab)
+test:
+	uv run pytest -q
 
 ## Stop the lab containers
 lab-down:

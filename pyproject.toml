@@ -6,3 +6,12 @@ dependencies = [
     "chromadb>=1.5.9",
     "mcp>=2.3.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
