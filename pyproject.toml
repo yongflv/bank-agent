@@ -2,4 +2,7 @@
 name = "bank-agent"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "chromadb>=1.5.9",
+    "mcp>=2.3.0",
+]

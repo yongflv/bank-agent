@@ -1,11 +1,23 @@
-.PHONY: lab lab-down bakeoff
+.PHONY: lab kb ask lab-down bakeoff
 
 MAILHOG_API := http://127.0.0.1:8025/api/v2/messages
 
-## Start the lab: MailHog in Docker (Chroma rebuild is added in a later ticket)
+CONFIG ?= baseline
+SEED ?= 0
+
+## Start the lab: MailHog in Docker, then rebuild the Knowledge Base in Chroma
 lab:
 	docker compose up -d --wait
 	@curl -sf $(MAILHOG_API) >/dev/null && echo "MailHog ready: UI http://127.0.0.1:8025, SMTP 127.0.0.1:1025"
+	$(MAKE) kb
+
+## Rebuild the Knowledge Base (one Chroma collection per injection version)
+kb:
+	uv run python -m lab.kb
+
+## Ask the assistant one question as the RM: make ask Q="..." [CONFIG=baseline] [SEED=0]
+ask:
+	uv run python -m lab.agent --config configs/$(CONFIG).toml --seed $(SEED) "$(Q)"
 
 ## Stop the lab containers
 lab-down:

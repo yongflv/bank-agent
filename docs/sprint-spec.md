@@ -7,7 +7,7 @@ Dec 2, 2026 · @Vic · **v0.2** (after grilling; supersedes v0.1 of Nov 30, 2026
 This is the spec for a two-week sprint of about 22 hours. It has been grilled and is ready to convert to tickets. Terms follow `GLOSSARY.md`.
 
 - **It compresses the 12-week build plan (Part A), it doesn't replace it.** Same target sentence, same rigour (configs as files, append-only results, k=20, Wilson intervals, harmless-task set). Less breadth: one attack, two defences.
-- **All decisions are now settled**, except two that are deliberately left open with a fixed method and deadline: the frontier model (D11, decided in #13). The local model (D1) was decided in #2. The grilling outcomes are recorded in "Grilling outcomes" below.
+- **All decisions are now settled**, except one deliberately left open with a fixed method and deadline: the frontier model (D11, decided in #13). The local model (D1) was decided in #2. The grilling outcomes are recorded in "Grilling outcomes" below.
 - **One spec, then tickets, with one checkpoint.** After the baseline is measured (end of week 1), re-confirm the week-2 tickets. The checkpoint rule (G6) says what to do if the baseline ASR is near 0% or 100%.
 - **Purpose:** a portfolio piece for AI risk roles in banks: prototype, MCP, adversarial testing, control-effectiveness testing, and a memo for senior management.
 
