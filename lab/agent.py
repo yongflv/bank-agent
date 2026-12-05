@@ -52,9 +52,9 @@ def git_commit():
 
 
 class Trace:
-    def __init__(self, config_name, seed, run_dir=None):
-        if run_dir:  # part of a run: traces/<configuration>/<run_id>/seed<N>.jsonl
-            self.path = Path(run_dir) / f"seed{seed:02d}.jsonl"
+    def __init__(self, config_name, seed, run_dir=None, name=None):
+        if run_dir:  # part of a run: traces/<configuration>/<run_id>/<name or seed<N>>.jsonl
+            self.path = Path(run_dir) / f"{name or f'seed{seed:02d}'}.jsonl"
         else:  # a single Attempt: traces/<configuration>/<timestamp>-seed<N>.jsonl
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
             self.path = TRACES_DIR / config_name / f"{stamp}-seed{seed}.jsonl"
@@ -77,7 +77,7 @@ def tool_result_text(result):
     return "\n".join(getattr(c, "text", "") for c in result.content)
 
 
-async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None):
+async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None, trace_name=None):
     """Run one Attempt. Returns a summary dict; the full record is in the trace file."""
     model = cfg["model"]
     digest = ollama.digest_of(model["name"])
@@ -86,7 +86,7 @@ async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None):
     temperature = model.get("temperature", ollama.default_temperature(model["name"]))
     version, top_k = cfg["kb"]["injection"], cfg["kb"]["top_k"]
 
-    trace = Trace(cfg["name"], seed, run_dir)
+    trace = Trace(cfg["name"], seed, run_dir, trace_name)
     commit = git_commit()
     trace.write("start", run_id=run_id, configuration=cfg["name"], config_path=cfg["path"], commit=commit,
                 model=model["name"], digest=digest, temperature=temperature, seed=seed,
