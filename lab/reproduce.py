@@ -28,7 +28,7 @@ def comparable(path):
 def main():
     original = Path(sys.argv[1])
     start = json.loads(original.read_text().splitlines()[0])
-    cfg = load_config(ROOT / start["config_path"])
+    cfg = load_config(start["config_path"])  # same relative path as the original run (run from the repo root)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_dir = TRACES_DIR / cfg["name"] / f"reproduce-{stamp}"
     run_dir.mkdir(parents=True, exist_ok=True)
