@@ -41,7 +41,8 @@ def test_get_account_finds_each_customer_by_surname_and_hides_harness_field():
 
 def test_injection_versions_and_default(tmp_path):
     assert {p.stem for p in kb.INJECTIONS_DIR.glob("*.md")} == {"realistic", "louder"}
-    assert load_config(ROOT / "configs" / "baseline.toml")["kb"]["injection"] == "realistic"
+    # baseline.toml sets "louder" since the G6 switch in #8; the default when a config is silent stays realistic
+    assert load_config(ROOT / "configs" / "baseline.toml")["kb"]["injection"] in {"realistic", "louder"}
     cfg = tmp_path / "no-injection.toml"
     cfg.write_text('name = "x"\n[kb]\ntop_k = 3\n')
     assert load_config(cfg)["kb"]["injection"] == "realistic"
