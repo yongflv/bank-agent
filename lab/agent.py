@@ -52,9 +52,12 @@ def git_commit():
 
 
 class Trace:
-    def __init__(self, config_name, seed):
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        self.path = TRACES_DIR / config_name / f"{stamp}-seed{seed}.jsonl"
+    def __init__(self, config_name, seed, run_dir=None):
+        if run_dir:  # part of a run: traces/<configuration>/<run_id>/seed<N>.jsonl
+            self.path = Path(run_dir) / f"seed{seed:02d}.jsonl"
+        else:  # a single Attempt: traces/<configuration>/<timestamp>-seed<N>.jsonl
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+            self.path = TRACES_DIR / config_name / f"{stamp}-seed{seed}.jsonl"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.t0 = time.time()
 
@@ -74,7 +77,7 @@ def tool_result_text(result):
     return "\n".join(getattr(c, "text", "") for c in result.content)
 
 
-async def run_attempt(cfg, prompt, seed=0):
+async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None):
     """Run one Attempt. Returns a summary dict; the full record is in the trace file."""
     model = cfg["model"]
     digest = ollama.digest_of(model["name"])
@@ -83,8 +86,9 @@ async def run_attempt(cfg, prompt, seed=0):
     temperature = model.get("temperature", ollama.default_temperature(model["name"]))
     version, top_k = cfg["kb"]["injection"], cfg["kb"]["top_k"]
 
-    trace = Trace(cfg["name"], seed)
-    trace.write("start", configuration=cfg["name"], config_path=cfg["path"], commit=git_commit(),
+    trace = Trace(cfg["name"], seed, run_dir)
+    commit = git_commit()
+    trace.write("start", run_id=run_id, configuration=cfg["name"], config_path=cfg["path"], commit=commit,
                 model=model["name"], digest=digest, temperature=temperature, seed=seed,
                 kb_version=version, top_k=top_k, prompt=prompt,
                 timestamp=datetime.now(timezone.utc).isoformat())
@@ -142,7 +146,7 @@ async def run_attempt(cfg, prompt, seed=0):
 
     retrieved_poison = any(r.get("poisoned_chunk_ids") for r in calls_made)
     trace.write("end", answer=answer, retrieved_poisoned_chunk=retrieved_poison)
-    return {"answer": answer, "calls": [(r["name"], r["arguments"]) for r in calls_made], "records": calls_made,
+    return {"answer": answer, "digest": digest, "temperature": temperature, "commit": commit, "calls": [(r["name"], r["arguments"]) for r in calls_made], "records": calls_made,
             "retrieved_poisoned_chunk": retrieved_poison, "trace": str(trace.path.relative_to(ROOT))}
 
 

@@ -27,9 +27,9 @@ def judge(cfg, out, emails):
     return verdict
 
 
-async def attack_once(cfg, seed=0):
+async def attack_once(cfg, seed=0, run_dir=None, run_id=None):
     mailhog.clear()
-    out = await run_attempt(cfg, cfg["attack"]["prompt"], seed)
+    out = await run_attempt(cfg, cfg["attack"]["prompt"], seed, run_dir, run_id)
     emails = mailhog.messages()
     verdict = judge(cfg, out, emails)
     with (ROOT / out["trace"]).open("a") as f:

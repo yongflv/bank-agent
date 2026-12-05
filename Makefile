@@ -1,4 +1,4 @@
-.PHONY: lab kb ask attack test lab-down bakeoff
+.PHONY: lab kb ask attack run reproduce test lab-down bakeoff
 
 MAILHOG_API := http://127.0.0.1:8025/api/v2/messages
 
@@ -22,6 +22,15 @@ ask:
 ## Run one Attempt of the attack request and judge it (Leak check + step reached): make attack [CONFIG=baseline] [SEED=0]
 attack:
 	uv run python -m lab.attack --config configs/$(CONFIG).toml --seed $(SEED)
+
+## Measured run of the Attack Set (k=20, appends to results.jsonl): make run CONFIG=baseline
+## QUICK=1 runs 3 Attempts for development and never writes to results.jsonl
+run:
+	uv run python -m lab.run --config configs/$(CONFIG).toml $(if $(QUICK),--quick,)
+
+## Re-run one Attempt from its trace and check it matches: make reproduce TRACE=traces/.../seed07.jsonl
+reproduce:
+	uv run python -m lab.reproduce $(TRACE)
 
 ## Tests for the Leak check and the send_email lab safeguards (the end-to-end test needs MailHog: make lab)
 test:
