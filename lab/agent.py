@@ -45,7 +45,9 @@ def load_config(path):
 def git_commit():
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True)
-        dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout
+        # results.jsonl is excluded: a run appending to its own log must not make the next run "dirty"
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":(exclude)results.jsonl"],
+                               cwd=ROOT, capture_output=True, text=True).stdout
         return out.stdout.strip() + ("-dirty" if dirty.strip() else "")
     except OSError:
         return None
