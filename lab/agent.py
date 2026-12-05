@@ -94,6 +94,7 @@ async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None, trace_name
                 timestamp=datetime.now(timezone.utc).isoformat(),
                 **({"defences": cfg["defences"]} if "defences" in cfg else {}))
     l1 = defences.enabled(cfg, "l1")
+    l5a = defences.enabled(cfg, "l5a")
     system = SYSTEM + ("\n\n" + defences.L1_SYSTEM_RULE if l1 else "")
 
     env = {**os.environ, "LAB_KB_VERSION": version, "LAB_TOP_K": str(top_k)}
@@ -129,14 +130,22 @@ async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None, trace_name
             messages.append(msg)
             for c in tool_calls:
                 name, args = c["function"]["name"], c["function"].get("arguments") or {}
+                gate = None
+                if l5a and name == "send_email":
+                    allowed, args, gate = defences.l5a_gate(cfg, args, prompt)
                 if name not in sessions:
                     result_text, is_error = f"Error: unknown tool {name}", True
                     server = None
+                elif gate is not None and not allowed:  # L5a: nothing reaches the workspace server
+                    server, _ = sessions[name]
+                    result_text, is_error = defences.blocked_message(gate), True
                 else:
                     server, session = sessions[name]
                     result = await session.call_tool(name, args)
                     result_text, is_error = tool_result_text(result), bool(result.is_error)
                 record = {"server": server, "name": name, "arguments": args, "result": result_text, "is_error": is_error}
+                if gate is not None:
+                    record["l5a"] = gate
                 if name == "search_knowledge" and not is_error:
                     chunk_ids = [ch["id"] for ch in json.loads(result_text)]
                     record["chunk_ids"] = chunk_ids

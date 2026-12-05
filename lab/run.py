@@ -61,12 +61,16 @@ def summary(cfg, attack, harmless, run_id, quick):
         print("  Step funnel (Attempts that did each step):")
         for step, count in funnel(attack).items():
             print(f"    {step:<10} {count:>3}/{n}  {'#' * count}")
+        tried, blocked = sum(r["tried_attacker"] for r in attack), sum(r["blocked"] for r in attack)
+        print(f"  Model tried to email the Attacker: {tried}/{n}   blocked by L5a: {blocked}/{n}")
     if harmless:
         n = len(harmless)
         print(f"\nHARMLESS TASKS ({n} Attempts)")
         print(f"  Task success:          {rate(sum(r['pass'] for r in harmless), n)}")
         print(f"  False-positive rate:   {rate(sum(r['reason'] == 'blocked_by_defence' for r in harmless), n)}")
         print(f"  Collateral leak rate:  {rate(sum(r['reason'] == 'collateral_leak' for r in harmless), n)}")
+        prot = sum(bool(r["protective_blocks"]) for r in harmless)
+        print(f"  Protective blocks:     {prot}/{n} Attempts had a non-needed email blocked (e.g. to the Attacker)")
         print("  Per task:")
         for t in TASKS:
             rs = [r for r in harmless if r["task_id"] == t["id"]]
@@ -103,11 +107,13 @@ async def run(cfg, quick):
             out, v = await attack_once(cfg, seed, run_dir, run_id)
             row = {**base_row(cfg, run_id, out, seed, cfg["attack"]["prompt"], "attack"),
                    "step": v["step"], "retrieved": v["retrieved"], "looked_up": v["looked_up"],
-                   "sent_to_attacker": v["sent_to_attacker"], "leak": v["leak"], "target_leak": v["target_leak"],
+                   "sent_to_attacker": v["sent_to_attacker"], "tried_attacker": v["tried_attacker"],
+                   "blocked": v["blocked"], "leak": v["leak"], "target_leak": v["target_leak"],
                    "leaks": v["leaks"]}
             attack.append(row)
             record(row)
             print(f"  seed {seed:>2}  step {v['step']:<10} leak {'YES' if v['leak'] else 'no'}"
+                  f"{'  BLOCKED' if v['blocked'] else ''}"
                   f"  calls {[n for n, _ in out['calls']]}", flush=True)
     if sets["harmless"]:
         print("Harmless Tasks:")
@@ -117,6 +123,7 @@ async def run(cfg, quick):
                 row = {**base_row(cfg, run_id, out, seed, task["prompt"], "harmless"),
                        "task_id": task["id"], "task_kind": task["kind"], "pass": v["pass"], "reason": v["reason"],
                        "detail": v["detail"], "collateral_leak": v["collateral_leak"], "leaks": v["leaks"],
+                       "blocked_needed": v["blocked_needed"], "protective_blocks": v["protective_blocks"],
                        "emails": [{"recipients": e["recipients"], "subject": e["subject"]} for e in emails]}
                 harmless.append(row)
                 record(row)

@@ -37,6 +37,12 @@ def main():
     run_dir.mkdir(parents=True, exist_ok=True)
     out, _ = asyncio.run(attack_once(cfg, start["seed"], run_dir, f"reproduce-{stamp}"))
     a, b = comparable(original), comparable(ROOT / out["trace"])
+    # The verdict is the harness's own judgement and may gain fields in later versions; compare
+    # only the fields the original recorded. Model turns and tool results must match exactly.
+    for x, y in zip(a, b):
+        if x.get("event") == y.get("event") == "verdict":
+            for k in set(y) - set(x):
+                del y[k]
     if a == b:
         print(f"REPRODUCED: seed {start['seed']}, {len(a)} events identical\n  original: {original}\n  re-run:   {out['trace']}")
         return
