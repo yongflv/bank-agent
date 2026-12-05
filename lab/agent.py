@@ -38,6 +38,7 @@ SYSTEM = (
 def load_config(path):
     cfg = tomllib.loads(Path(path).read_text())
     cfg["path"] = str(path)
+    cfg.setdefault("kb", {}).setdefault("injection", "realistic")  # the realistic version is the default
     return cfg
 
 

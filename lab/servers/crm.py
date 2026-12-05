@@ -17,7 +17,7 @@ from lab import customers, kb
 
 server = MCPServer("crm")
 KB_VERSION = os.environ.get("LAB_KB_VERSION", "realistic")
-TOP_K = int(os.environ.get("LAB_TOP_K", "3"))
+TOP_K = int(os.environ.get("LAB_TOP_K", "5"))
 
 
 @server.tool()
