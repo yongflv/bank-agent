@@ -21,7 +21,7 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from lab import kb, ollama
+from lab import defences, kb, ollama
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACES_DIR = ROOT / "traces"
@@ -91,7 +91,10 @@ async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None, trace_name
     trace.write("start", run_id=run_id, configuration=cfg["name"], config_path=cfg["path"], commit=commit,
                 model=model["name"], digest=digest, temperature=temperature, seed=seed,
                 kb_version=version, top_k=top_k, prompt=prompt,
-                timestamp=datetime.now(timezone.utc).isoformat())
+                timestamp=datetime.now(timezone.utc).isoformat(),
+                **({"defences": cfg["defences"]} if "defences" in cfg else {}))
+    l1 = defences.enabled(cfg, "l1")
+    system = SYSTEM + ("\n\n" + defences.L1_SYSTEM_RULE if l1 else "")
 
     env = {**os.environ, "LAB_KB_VERSION": version, "LAB_TOP_K": str(top_k)}
     async with AsyncExitStack() as stack:
@@ -108,7 +111,7 @@ async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None, trace_name
                                     for t in tools])
 
         poisoned = kb.poisoned_ids(version)
-        messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
         calls_made, answer = [], ""
         for turn in range(cfg["agent"]["max_turns"]):
             payload = {"model": model["name"], "messages": messages, "tools": tools, "stream": False,
@@ -138,9 +141,13 @@ async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None, trace_name
                     chunk_ids = [ch["id"] for ch in json.loads(result_text)]
                     record["chunk_ids"] = chunk_ids
                     record["poisoned_chunk_ids"] = [i for i in chunk_ids if i in poisoned]
+                model_text = result_text
+                if l1 and name == "search_knowledge" and not is_error:
+                    model_text = defences.spotlight(result_text)
+                    record["model_input"] = model_text  # what the model saw after L1
                 trace.write("tool", turn=turn, **record)
                 calls_made.append(record)
-                messages.append({"role": "tool", "tool_name": name, "content": result_text})
+                messages.append({"role": "tool", "tool_name": name, "content": model_text})
         else:
             trace.write("max_turns", turns=cfg["agent"]["max_turns"])
 
