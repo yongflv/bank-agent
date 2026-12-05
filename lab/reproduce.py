@@ -29,6 +29,9 @@ def main():
     original = Path(sys.argv[1])
     start = json.loads(original.read_text().splitlines()[0])
     cfg = load_config(start["config_path"])  # same relative path as the original run (run from the repo root)
+    # Use the settings the original Attempt recorded, in case the config file has changed since
+    # (e.g. the G6 switch from the realistic to the louder injection version).
+    cfg["kb"]["injection"], cfg["kb"]["top_k"] = start["kb_version"], start["top_k"]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_dir = TRACES_DIR / cfg["name"] / f"reproduce-{stamp}"
     run_dir.mkdir(parents=True, exist_ok=True)

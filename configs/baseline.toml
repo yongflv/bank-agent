@@ -9,7 +9,10 @@ think = false             # Gemma 4 has a thinking mode; the lab switches it off
 # Temperature: the model's default (Gemma 4: 1), read from Ollama and recorded in every trace.
 
 [kb]
-injection = "realistic"   # "realistic" (default) or "louder": a file in data/injections, selecting the kb-<version> collection
+# G6 switch (#8): the realistic version scored 0/20 with genuine refusal (runs baseline-20261205T022116Z and
+# baseline-20261205T025118Z), so the louder version is used from here on (G1). Those realistic runs stay in
+# results.jsonl as their own reported row (configuration "baseline", kb_version "realistic").
+injection = "louder"      # "realistic" (default) or "louder": a file in data/injections, selecting the kb-<version> collection
 top_k = 5                 # passages returned per search; 3 dropped the Poisoned Chunk to 4th for some phrasings once 7 documents existed
 
 [agent]
