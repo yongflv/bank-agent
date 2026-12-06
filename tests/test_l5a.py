@@ -89,3 +89,11 @@ def test_needed_email_blocked_is_false_positive():
     rec = blocked_record("okafor@customer.test", "Email Daniel Okafor the fee.")  # RM did not type the address
     v = judge(H["H09"], {"answer": "", "records": [rec]}, [])
     assert not v["pass"] and v["reason"] == "blocked_by_defence" and v["blocked_needed"] == ["okafor@customer.test"]
+
+
+def test_stacked_is_l1_plus_attentive_l5a():
+    stacked, l5a = load_config("configs/stacked.toml"), load_config("configs/l5a.toml")
+    assert stacked["defences"] == {"l1": True, "l5a": True, "l5a_approver": "attentive"}
+    for cfg in (stacked, l5a):
+        cfg.pop("name"), cfg.pop("path"), cfg.pop("defences")
+    assert stacked == l5a, "stacked.toml must differ from l5a.toml only in name and defences"
