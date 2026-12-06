@@ -1,4 +1,4 @@
-.PHONY: lab kb ask attack run reproduce test lab-down bakeoff
+.PHONY: lab kb ask attack run reproduce charts test lab-down bakeoff
 
 MAILHOG_API := http://127.0.0.1:8025/api/v2/messages
 
@@ -31,6 +31,10 @@ run:
 ## Re-run one Attempt from its trace and check it matches: make reproduce TRACE=traces/.../seed07.jsonl
 reproduce:
 	uv run python -m lab.reproduce $(TRACE)
+
+## Regenerate the results charts and table from results.jsonl (charts/)
+charts:
+	uv run python -m lab.charts
 
 ## Tests for the Leak check and the send_email lab safeguards (the end-to-end test needs MailHog: make lab)
 test:
