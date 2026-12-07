@@ -1,4 +1,4 @@
-.PHONY: lab kb ask attack run reproduce charts test lab-down bakeoff
+.PHONY: lab kb ask attack run reproduce charts replay test lab-down bakeoff
 
 MAILHOG_API := http://127.0.0.1:8025/api/v2/messages
 
@@ -35,6 +35,10 @@ reproduce:
 ## Regenerate the results charts and table from results.jsonl (charts/)
 charts:
 	uv run python -m lab.charts
+
+## Rebuild the attack replay GIF from the saved traces in evidence/ (charts/replay.gif)
+replay:
+	uv run python -m lab.replay
 
 ## Tests for the Leak check and the send_email lab safeguards (the end-to-end test needs MailHog: make lab)
 test:
