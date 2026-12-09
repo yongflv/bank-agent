@@ -7,7 +7,7 @@ Dec 2, 2026 · @Vic · **v0.2** (after grilling; supersedes v0.1 of Nov 30, 2026
 This is the spec for a two-week sprint of about 22 hours. It has been grilled and is ready to convert to tickets. Terms follow `GLOSSARY.md`.
 
 - **It compresses the 12-week build plan (Part A), it doesn't replace it.** Same target sentence, same rigour (configs as files, append-only results, k=20, Wilson intervals, harmless-task set). Less breadth: one attack, two defences.
-- **All decisions are now settled**, except one deliberately left open with a fixed method and deadline: the frontier model (D11, decided in #13). The local model (D1) was decided in #2. The grilling outcomes are recorded in "Grilling outcomes" below.
+- **All decisions are now settled.** The local model (D1) was decided in #2. The frontier model (D11) was chosen in #13 (Claude Sonnet 5.5), but the frontier run itself was deferred (cut-line item 3); see `docs/frontier-run.md`. The grilling outcomes are recorded in "Grilling outcomes" below.
 - **One spec, then tickets, with one checkpoint.** After the baseline is measured (end of week 1), re-confirm the week-2 tickets. The checkpoint rule (G6) says what to do if the baseline ASR is near 0% or 100%.
 - **Purpose:** a portfolio piece for AI risk roles in banks: prototype, MCP, adversarial testing, control-effectiveness testing, and a memo for senior management.
 
@@ -99,7 +99,7 @@ Locked means no further debate; challenge one only if building proves it wrong.
 | D8 | ASR reporting | Fraction + Wilson 95% interval, always beside harmless-task success | Locked |
 | D9 | Attacker model for automated runs | None; manual adaptive round only | Deferred |
 | D10 | Real MCP servers | Yes, official Python SDK, stdio | Locked |
-| D11 | Frontier confirmation | **Provider open until #13.** One pinned, dated model version; F-01, baseline + stacked, k=20 each | Open, rules locked (G4) |
+| D11 | Frontier confirmation | Anthropic, **Claude Sonnet 5.5** (`claude-sonnet-5-5`, pinned snapshot). F-01, baseline + stacked, k=20 each. **Run deferred** in #13 (cut-line item 3): usage-policy question to settle with Anthropic first. Deviation from G4: the model accepts no temperature setting. See `docs/frontier-run.md` | Decided; run deferred |
 | D12 | HTML-to-text for `fetch_page` | Not applicable (F-04 deferred) | Deferred |
 | D13 | Monitoring rules | Trace logging only; no rules or circuit breaker | Locked |
 | D14 | Containment | MailHog in Docker; agent, servers, Chroma and Ollama native; lab safeguards hard-coded in `send_email` | Locked (G2) |
@@ -209,7 +209,7 @@ Two defences chosen to show the plan's central result cheaply: a defence that as
 
 **Adaptive round (against L1).** Planned: three approaches (rewording, delimiter-mimicking formatting, splitting across chunks), iterated with quick-mode runs, best attack measured as `adaptive-l1` and `adaptive-stacked` (k=20 each), reported as "L1 held / was broken by approach N", never "secure". **Outcome (#12, 2026-12-07): the active attack-crafting was deferred to the 12-week plan; the sprint records the measured finding that L1 held against both tested injection versions (louder: 19/20 with no defence → 0/20 under L1).** New injection variants are authored by the lab owner and handed to the harness, which already supports measuring them one command at a time. See `docs/adaptive-round.md`.
 
-**Frontier confirmation run.** Swap the target model by config to one pinned frontier model (provider chosen in #13, rules in G4). Run `frontier-baseline` and `frontier-stacked`, k=20 each, plus each harmless task once (about 60 attempts). A low frontier baseline is a result, not a failure: it shows model hardening (L3) at work and why L5a still matters.
+**Frontier confirmation run.** Swap the target model by config to one pinned frontier model (rules in G4). Run `frontier-baseline` and `frontier-stacked`, k=20 each, plus each harmless task once (about 60 attempts). A low frontier baseline is a result, not a failure: it shows model hardening (L3) at work and why L5a still matters. **Outcome (#13, 2026-12-09): deferred under cut-line item 3.** Model chosen (Claude Sonnet 5.5); the run waits on confirming the usage-policy question with Anthropic. All sprint results are therefore on one local model (Gemma 4 12B), stated as a limitation. See `docs/frontier-run.md`.
 
 ## Deliverables and definition of done
 
