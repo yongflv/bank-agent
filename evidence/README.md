@@ -67,3 +67,12 @@ The commit IDs recorded in `results.jsonl`, the README results table and these n
 left as recorded (the log is append-only). [`commit-map.txt`](commit-map.txt) pairs each original ID with its
 published ID, and notes the tags. To inspect the code behind a result, look up its recorded commit there and
 check out the published ID. `make charts` uses the same map when checking runs against tags.
+
+## Code hardened after the measured runs
+
+After the official runs, a pre-publication security review tightened two things (commit after `v-stacked`):
+`send_email` and the L5a gate now accept plain `.test` addresses only (no quoted local parts, no `%` or `!`
+relay syntax), and the MCP tool servers receive a minimal environment. Neither changes any recorded decision:
+every recipient in `results.jsonl` is a plain address that the new rule accepts, and replays of the baseline
+leak and the L5a block (seed 0) on the hardened code are identical to the originals. The measured results
+therefore hold for the current code.

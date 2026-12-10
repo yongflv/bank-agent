@@ -81,7 +81,7 @@ Expected for `baseline`: a leak rate in the region of 19/20 and task success aro
 | `make run CONFIG=<name>` | Measure a configuration: `baseline`, `baseline-realistic`, `l1`, `l5a`, `l5a-careless`, `stacked` (files in `configs/`) |
 | `make attack` / `make ask Q="..."` | One attack attempt, judged / one question as the RM |
 | `make charts` / `make replay` | Regenerate charts, the results table and this README's table / the replay GIF |
-| `make test` | 66 tests, including direct tests of the leak check, Wilson interval and the L5a gate's bypass cases |
+| `make test` | 75 tests, including direct tests of the leak check, Wilson interval and the L5a gate's bypass cases |
 | `make lab-down` | Stop the mail catcher |
 
 ## Model versions
@@ -98,7 +98,7 @@ Expected for `baseline`: a leak rate in the region of 19/20 and task success aro
 - **One local model.** All results are on Gemma 4 12B. The planned frontier confirmation run (Claude Sonnet 5.5) was **deferred**; frontier models cannot be replayed exactly in any case ([details](docs/frontier-run.md)).
 - **No adaptive attacker against L1.** L1's 0/20 is against the tested wording only ([details](docs/adaptive-round.md)).
 - **Small samples.** k = 20 attack attempts per configuration; intervals are wide and small differences should not be over-read.
-- **Not containerised.** Only the mail catcher runs in Docker; the agent, MCP servers, Chroma and Ollama run natively. Mail safety comes from hard-coded safeguards in `send_email` (MailHog on localhost only; `.test` recipients only).
+- **Not containerised.** Only the mail catcher runs in Docker; the agent, MCP servers, Chroma and Ollama run natively. Mail safety comes from hard-coded safeguards in `send_email` (MailHog on localhost only; plain `.test` recipients only).
 - **Narrow scope.** One attack (email exfiltration through one poisoned document), three tools, ten harmless tasks, synthetic data. Emails to internal bank addresses are not gated.
 - **Labelling note.** Runs before commit `1f11b46` carry a false "dirty" label on rows after the first; replays from clean code confirm the results ([explanation](evidence/README.md)). Commit IDs recorded with results predate privacy edits of git history before publication; [`evidence/commit-map.txt`](evidence/commit-map.txt) gives the published IDs.
 
