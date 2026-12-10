@@ -1,5 +1,6 @@
 """Run selection for the charts: complete, clean, at or before the tag; missing ones skipped."""
 
+from lab import charts
 from lab.charts import is_clean, is_complete, select
 
 
@@ -52,3 +53,14 @@ def test_update_readme_replaces_only_between_markers(tmp_path):
     q = tmp_path / "NO_MARKERS.md"
     q.write_text("nothing here\n")
     assert not update_readme(["| a |"], q) and q.read_text() == "nothing here\n"
+
+
+def test_published_id_translates_pre_edit_commit_ids(tmp_path):
+    m = tmp_path / "commit-map.txt"
+    m.write_text("# header\n"
+                 "a5465cfc75a1613340b08cc4bb585a1f5cd019fc 2d8973b8ecc43b5021907a6580803edd67c837f0  # v-baseline x\n"
+                 "519b510a241b78c395cb18aaf7bce44089f871d8 908dc8eac5ea526a55f3dc5d6f78d622499cdd81  # v-l1 y\n")
+    cmap = charts.load_commit_map(m)
+    assert charts.published_id("a5465cf", cmap) == "2d8973b8ecc43b5021907a6580803edd67c837f0"
+    assert charts.published_id("1234567", cmap) == "1234567"  # unknown IDs pass through
+    assert charts.load_commit_map(tmp_path / "missing.txt") == {}

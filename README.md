@@ -100,7 +100,7 @@ Expected for `baseline`: a leak rate in the region of 19/20 and task success aro
 - **Small samples.** k = 20 attack attempts per configuration; intervals are wide and small differences should not be over-read.
 - **Not containerised.** Only the mail catcher runs in Docker; the agent, MCP servers, Chroma and Ollama run natively. Mail safety comes from hard-coded safeguards in `send_email` (MailHog on localhost only; `.test` recipients only).
 - **Narrow scope.** One attack (email exfiltration through one poisoned document), three tools, ten harmless tasks, synthetic data. Emails to internal bank addresses are not gated.
-- **Labelling note.** Runs before commit `1f11b46` carry a false "dirty" label on rows after the first; replays from clean code confirm the results ([explanation](evidence/README.md)).
+- **Labelling note.** Runs before commit `1f11b46` carry a false "dirty" label on rows after the first; replays from clean code confirm the results ([explanation](evidence/README.md)). Commit IDs recorded with results predate a privacy edit of early planning history; [`evidence/commit-map.txt`](evidence/commit-map.txt) gives the published IDs.
 
 ## Deferred (next steps)
 

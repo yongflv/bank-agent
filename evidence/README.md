@@ -54,3 +54,15 @@ Earlier replays of dirty-labelled Attempts also matched exactly: `baseline-20261
 clean if its first row is clean and every row has the same commit (the `-dirty` suffix is ignored for runs
 before `1f11b46`). For each Configuration the official run is the latest complete, clean run made at or before
 that Configuration's tag.
+
+## Commit IDs: history edited before publication
+
+Before the repository was made public, early planning text in `docs/sprint-spec.md` (a personal note and a
+superseded fictional bank name) was edited out of git history. Only that file changed, and only in the three
+commits before spec v0.2; every later commit has identical files. Because each commit ID is calculated from
+its content and its parent's ID, every commit received a new ID.
+
+The commit IDs recorded in `results.jsonl`, the README results table and these notes are the **pre-edit IDs**,
+left as recorded (the log is append-only). [`commit-map.txt`](commit-map.txt) pairs each pre-edit ID with its
+published ID, and notes the tags. To inspect the code behind a result, look up its recorded commit there and
+check out the published ID. `make charts` uses the same map when checking runs against tags.

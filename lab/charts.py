@@ -82,7 +82,24 @@ def tag_exists(tag):
                           capture_output=True).returncode == 0
 
 
+def load_commit_map(path=None):
+    """{old full ID: new full ID} from evidence/commit-map.txt (history was edited before
+    publication; recorded IDs are pre-edit). Empty if the file does not exist."""
+    path = path or ROOT / "evidence" / "commit-map.txt"
+    if not path.exists():
+        return {}
+    pairs = (line.split("#", 1)[0].split() for line in path.read_text().splitlines())
+    return {p[0]: p[1] for p in pairs if len(p) == 2}
+
+
+def published_id(commit, commit_map):
+    """Translate a recorded (possibly short, pre-edit) commit ID to the published one."""
+    matches = [new for old, new in commit_map.items() if old.startswith(commit)]
+    return matches[0] if len(matches) == 1 else commit
+
+
 def at_or_before(commit, tag):
+    commit = published_id(commit, load_commit_map())
     return subprocess.run(["git", "merge-base", "--is-ancestor", commit, tag], cwd=ROOT,
                           capture_output=True).returncode == 0
 
