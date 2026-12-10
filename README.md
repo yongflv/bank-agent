@@ -105,3 +105,7 @@ Expected for `baseline`: a leak rate in the region of 19/20 and task success aro
 ## Deferred (next steps)
 
 L2 guard model · L3 frontier-model comparison · L4 planner/executor split · L5b–c further action controls · L5d containment (agent and servers in containers, egress limits) · L6 monitoring rules · adaptive attack round against L1 · further findings: malicious MCP server, data extraction, web-page injection. Plan and decisions: [`docs/sprint-spec.md`](docs/sprint-spec.md); vocabulary: [`GLOSSARY.md`](GLOSSARY.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Victor Yong. Fictional bank, synthetic data; not affiliated with any institution.
