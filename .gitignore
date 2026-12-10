@@ -5,3 +5,4 @@ __pycache__/
 traces/
 .chroma/
 .env
+.claude/skills/
