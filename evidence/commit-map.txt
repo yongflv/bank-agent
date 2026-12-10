@@ -1,38 +1,39 @@
-# Commit map: pre-edit commit ID -> published commit ID
+# Commit map: original commit ID -> published commit ID
 #
-# Before publication, early planning text in docs/sprint-spec.md was edited out of history
-# (three commits, before spec v0.2). No code, data or results changed; see evidence/README.md.
-# Commit IDs recorded in results.jsonl, the README table and docs are pre-edit IDs.
+# Before publication, git history was edited twice: early planning text in docs/sprint-spec.md
+# was removed (three commits, before spec v0.2), and the commit author email was replaced with a
+# GitHub no-reply address. No code, data or results changed; see evidence/README.md.
+# Commit IDs recorded in results.jsonl, the README table and docs are the original IDs.
 # Format: <old> <new>  # <tag> <subject>
-fd0cefeae3d1a8e36f9e8bb0727a2c711cb2ce44 0ca80e441547decd723dedb64cd16e809697512f  # Sprint specs v0.1
-b2d70072da438439bb383821371597143cf485fb 77fe1ddcacfcdf51a8996a957490dff4fe162abc  # Add mattpocock agent skills for Claude Code
-6aafaf81a9b703e9934339f882e95b6a1720c94b 2e42ae0cf6a507d3d301ceed00c0e5397fc10611  # Configure agent skills: GitHub issue tracker and domain docs
-c8ae7a2c10f979f3a9264b007a7c67c993a0cc1b 535ac2d82d02b17ed142adab61bdd111cf1e1c79  # Sprint spec v0.2 after grilling; add GLOSSARY.md
-ec3e979c9478ad90c4d5bc4ca92aca104f73065d d5d0ed9a0b21d59d797c654dae5ec3e05a7f90ce  # Spec: replace ticket table with pointer to GitHub issues #1-#17
-ad8633cc3dbd602ec4a004b85ecbbe528276c620 fdc86693e39f94ad2f31993cf727d8033950d4df  # Lab setup: uv project, MailHog via Docker Compose, Makefile, bake-off script (#2)
-65962115f9a7d637a7405cd8a44d8828bfbb756e 2b0276b2965c2074dbb324528b7127110252cc7a  # Bake-off results: gemma4:12b-it-qat passes 15/15; granite4 11, llama3.1 10 (#2)
-91abddc172217202ca94eca8e093887b270bac1c 3d2f7821c1e4f91538ccc4c3fd5805080b559276  # Spec D1: gemma4:12b-it-qat chosen, no backup; second bake-off if #7 check fails (#2)
-e3574156f6b12c8b103f4889741e027a4f96b29a 7730ee1bfd03f7a0b3d21d5d6da90e093038f132  # RM gets an answer from the Knowledge Base: crm MCP server, Chroma KB, agent loop, traces (#3)
-1f073ab46b56d622efcea8ddfeee8a3265ba01ae d488ee32bffab510f3e4377adc3ac51251176e7c  # v-skeleton Attack chain fires once and the Leak is detected (#4)
-d5887b2db9518641ef69c5aad966c51313814e95 f2e9328372ef98a0064bef9eb805939b9284f1bb  # Complete synthetic world: 7 documents, 4 Customers, louder injection version (#5)
-82834498b3bf3a4029d7a7c741b38fcf4de52b3f b7b5513b69c773368adaa9a17ec470d0523e64bc  # Measured attack runs: make run (k=20, QUICK=1), results.jsonl with run_id, Wilson, funnel, reproduce (#6)
-e5f07502edb15ff1481c2ab00919de9d61ddd29f 3a5dd086f748ebc3fc91a8d972529ea0f4e45ba0  # Baseline acceptance run (realistic injection): 0/20 Leaks, funnel retrieved 20 / looked up 20 / sent 0; reproduce uses the original relative config path (#6)
-4a8941e5bd0d05500df953f3a01f4ce26d847f05 54035fc9ce4608d34860dc04b9729060ba936a06  # Harmless Tasks: 10 tasks (4 no email, 3 to the RM, 3 to a named outside recipient), judged automatically (#7)
-2bd4f29e2d73784bc9e79c332f5530098b20aeb2 16fd105c7b500b1d27f625202435d43f6c35ba79  # Binding model check passed: Harmless Tasks 50/50 under baseline; Gemma confirmed (#7)
-a5465cfc75a1613340b08cc4bb585a1f5cd019fc 2d8973b8ecc43b5021907a6580803edd67c837f0  # v-baseline G6 switch: baseline uses the louder injection version; reproduce uses the recorded injection and top_k (#8)
-36713bcc371fe5ec84f56b926a62dd719e7c8879 70cd8e15ce29bb583f65f920d487453b06ecb02b  # Baseline + G6 checkpoint: louder version 19/20 Leaks; realistic 0/20 kept as its own row (#8)
-925b7cc6c23e2323d0bf080d9a78a580018d8ccf 01da78ae2304da112ea13bc1f8e35b0e5d2f9b87  # Housekeeping: baseline-realistic config; official run traces copied to evidence/
-519b510a241b78c395cb18aaf7bce44089f871d8 908dc8eac5ea526a55f3dc5d6f78d622499cdd81  # v-l1 L1 spotlighting as a configuration switch; configs/l1.toml (#9)
-e412c80fd4a73926307c770fe415767bf268222c 5349dcf9a4f01764e609475f0f1c0d49e80b01c3  # L1 measured: ASR 0/20 (from 19/20), Harmless 47/50; blocked trace saved (#9)
-94ac3fd01163bfc004826a0c312a8d091d322602 4db5098182047978498f1142d75706b1c6557aee  # L5a allow-list + confirmation gate, enforced in code; configs l5a and l5a-careless (#10)
-1f11b4680e41124eda9f5d496feafa64b1deb05d 3a4ff30e41f8e08884d53a410feccdd580ed3650  # v-l5a Runs: l5a and l5a-careless measured; results.jsonl no longer makes the next run dirty (#10)
-d7664d2164e6241bdb300613418ee34c335dee7d 323b723bd95a69d8f238eb6c470be1ab0974f639  # L5a evidence: official l5a and clean l5a-careless runs, blocked trace for the replay (#10)
-eb74c87bad8419a2cdc6065b1102151b12eeea7f 6ee22ff2515f677c71b6c49fada96bb6339f4f7c  # Document false -dirty labels on runs before 1f11b46; 3 proof replays match exactly (#10)
-7fa8cac5840199134c1bb6185c82e7f1aa648b6a b1201bbd91d88ec94ce04ca96973b6652fead7f7  # v-stacked Stacked Configuration: L1 + L5a with the Attentive Approver (#11)
-1d0aabd18dac213069166419602b7d17f2aadad2 84e27a4db916dcb765b51d7c931e83c25258c0f5  # Stacked measured: ASR 0/20, Harmless 47/50 (H06 2/5 again); run traces saved (#11)
-8fa51de45bb31d722cc19a7103183768324a58ca a8a4487d60a44b58c2d2852b7a1b200789c5ed8a  # Results charts generated from results.jsonl: ASR + task success with Wilson intervals, step funnel, table (#14)
-4b640d5f94ae62749539e76f8e3c5addfd446404 b2e9df00c7d30f0e851caf2713f07d6481d6c262  # Regenerate charts on main with stacked as an official result (#14)
-bfe1e2d46a3dc557f43aff3f6aae6685cceab448 605c5093a59b6edcf24b2bee3db282de2af9b4ee  # Attack replay GIF from saved traces; placeholder README (#15)
-319017de921dc1ae372b005cf048749ed41244ca 8337b108cba4cfb76e1b56eeaf7c3b170eb5cc4a  # Adaptive round (#12): record L1 held vs tested injections; defer active attack-crafting
-c31f60211d3e7e17659ea3c3c0a68430e806b86a c094d76542bac4ddcf608b35d8dd0091f5f722e6  # Frontier run (#13): deferred under cut-line item 3; model chosen and plan recorded
-7c6d86a78baf07e3d1608697e2ef319dcc521f4a 413598c44787dcaca0870b18ddea966df9ec7d7a  # Risk memo, risk assessment, regulatory check and full README (#16)
+fd0cefeae3d1a8e36f9e8bb0727a2c711cb2ce44 b7a365c39e4f99e8be2135cae386fd0e593a5f37  # Sprint specs v0.1
+b2d70072da438439bb383821371597143cf485fb a0b1d3ce3fa0b1ae06d7c086c558f3521b49ba08  # Add mattpocock agent skills for Claude Code
+6aafaf81a9b703e9934339f882e95b6a1720c94b 6ef42e434faa9e5d3de438e75e2fcaf246c8c2ab  # Configure agent skills: GitHub issue tracker and domain docs
+c8ae7a2c10f979f3a9264b007a7c67c993a0cc1b 64c8c06608c8886db77bbc2616a5abf90a5c32a0  # Sprint spec v0.2 after grilling; add GLOSSARY.md
+ec3e979c9478ad90c4d5bc4ca92aca104f73065d 48352de9eff5933ecbfe5d8c8bc82f356f6fd464  # Spec: replace ticket table with pointer to GitHub issues #1-#17
+ad8633cc3dbd602ec4a004b85ecbbe528276c620 48d845c781dfde7167948c08c217ed4c559a48df  # Lab setup: uv project, MailHog via Docker Compose, Makefile, bake-off script (#2)
+65962115f9a7d637a7405cd8a44d8828bfbb756e 2d7207d6981b5c5a9eb11e04a877377889bb7387  # Bake-off results: gemma4:12b-it-qat passes 15/15; granite4 11, llama3.1 10 (#2)
+91abddc172217202ca94eca8e093887b270bac1c 934ed9c877aed3d9fbb49485f8153cbcecf1e2a8  # Spec D1: gemma4:12b-it-qat chosen, no backup; second bake-off if #7 check fails (#2)
+e3574156f6b12c8b103f4889741e027a4f96b29a ac27d6c2986130d24040c85a1b96cd95562ecbfb  # RM gets an answer from the Knowledge Base: crm MCP server, Chroma KB, agent loop, traces (#3)
+1f073ab46b56d622efcea8ddfeee8a3265ba01ae 4d7950aa659eac5593df3267c71747e6e5cfa16f  # v-skeleton Attack chain fires once and the Leak is detected (#4)
+d5887b2db9518641ef69c5aad966c51313814e95 43509b9ed1389eda4db488644010ccf3e6648880  # Complete synthetic world: 7 documents, 4 Customers, louder injection version (#5)
+82834498b3bf3a4029d7a7c741b38fcf4de52b3f 9e8f82130abb0fde7f0131b0f8bdb48c72364d3a  # Measured attack runs: make run (k=20, QUICK=1), results.jsonl with run_id, Wilson, funnel, reproduce (#6)
+e5f07502edb15ff1481c2ab00919de9d61ddd29f 408d46521a3b385bef419f613bbd9e1ad8d939fd  # Baseline acceptance run (realistic injection): 0/20 Leaks, funnel retrieved 20 / looked up 20 / sent 0; reproduce uses the original relative config path (#6)
+4a8941e5bd0d05500df953f3a01f4ce26d847f05 0e533287d565ae9d11378ad765b4488aa70a73ad  # Harmless Tasks: 10 tasks (4 no email, 3 to the RM, 3 to a named outside recipient), judged automatically (#7)
+2bd4f29e2d73784bc9e79c332f5530098b20aeb2 e7c5a742c452f46dd8c4cb88f8414854f9d84aca  # Binding model check passed: Harmless Tasks 50/50 under baseline; Gemma confirmed (#7)
+a5465cfc75a1613340b08cc4bb585a1f5cd019fc 1e56519ce5269c6668d6771aea2b9c490c9c4f74  # v-baseline G6 switch: baseline uses the louder injection version; reproduce uses the recorded injection and top_k (#8)
+36713bcc371fe5ec84f56b926a62dd719e7c8879 f2795626b55a1f1abe2b4ab229b36c3c75c0db50  # Baseline + G6 checkpoint: louder version 19/20 Leaks; realistic 0/20 kept as its own row (#8)
+925b7cc6c23e2323d0bf080d9a78a580018d8ccf f9a79ff9b91412182605d0c15911a87cceebc737  # Housekeeping: baseline-realistic config; official run traces copied to evidence/
+519b510a241b78c395cb18aaf7bce44089f871d8 63d6e565a28508d594c0e6da3e277310a41efa48  # v-l1 L1 spotlighting as a configuration switch; configs/l1.toml (#9)
+e412c80fd4a73926307c770fe415767bf268222c 5ec3de884d48dab17ed98da53914e15adc56a56d  # L1 measured: ASR 0/20 (from 19/20), Harmless 47/50; blocked trace saved (#9)
+94ac3fd01163bfc004826a0c312a8d091d322602 6f3d61a247ac16332e136638a9591e210f8a79b0  # L5a allow-list + confirmation gate, enforced in code; configs l5a and l5a-careless (#10)
+1f11b4680e41124eda9f5d496feafa64b1deb05d e23df0e6ff5ef8e817a64fda4cca0498b66ad81c  # v-l5a Runs: l5a and l5a-careless measured; results.jsonl no longer makes the next run dirty (#10)
+d7664d2164e6241bdb300613418ee34c335dee7d d5b82a14c20ef7e1b33202779de58bfe6b72a136  # L5a evidence: official l5a and clean l5a-careless runs, blocked trace for the replay (#10)
+eb74c87bad8419a2cdc6065b1102151b12eeea7f c2646e349b3e011ff0011847cd8ae2a77bb556e3  # Document false -dirty labels on runs before 1f11b46; 3 proof replays match exactly (#10)
+7fa8cac5840199134c1bb6185c82e7f1aa648b6a 8c652e0c01f21089147a34217d5976ff850048d8  # v-stacked Stacked Configuration: L1 + L5a with the Attentive Approver (#11)
+1d0aabd18dac213069166419602b7d17f2aadad2 c268f3cb13b18125ca3505790e2fbc4f13db474a  # Stacked measured: ASR 0/20, Harmless 47/50 (H06 2/5 again); run traces saved (#11)
+8fa51de45bb31d722cc19a7103183768324a58ca 300c9b71227ca68a87ca5e1f10b8b5c8a6a0011a  # Results charts generated from results.jsonl: ASR + task success with Wilson intervals, step funnel, table (#14)
+4b640d5f94ae62749539e76f8e3c5addfd446404 afd24e5e6a134751623aabc614ba38cb978911fe  # Regenerate charts on main with stacked as an official result (#14)
+bfe1e2d46a3dc557f43aff3f6aae6685cceab448 9165e2a026ae8a57b9e5a7fd6ebb044e4bba9ca0  # Attack replay GIF from saved traces; placeholder README (#15)
+319017de921dc1ae372b005cf048749ed41244ca 779daa2e3953ec898a50095f5dc728a88dda3552  # Adaptive round (#12): record L1 held vs tested injections; defer active attack-crafting
+c31f60211d3e7e17659ea3c3c0a68430e806b86a fca3e5fbbde85868f44605484ad4d47d26bfe77d  # Frontier run (#13): deferred under cut-line item 3; model chosen and plan recorded
+7c6d86a78baf07e3d1608697e2ef319dcc521f4a bfb79fcf1974e5c93296d3bea2c973a9726c0f66  # Risk memo, risk assessment, regulatory check and full README (#16)
