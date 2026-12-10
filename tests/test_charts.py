@@ -41,3 +41,14 @@ def test_selection():
     assert "l5a" not in chosen                                      # only a dirty run: skipped, not faked
     assert chosen["stacked"][0] == "stacked-1" and chosen["stacked"][2]  # no tag yet: provisional
     assert "baseline" not in chosen
+
+
+def test_update_readme_replaces_only_between_markers(tmp_path):
+    from lab.charts import END, START, update_readme
+    p = tmp_path / "README.md"
+    p.write_text(f"intro\n{START}\nold table\n{END}\noutro\n")
+    assert update_readme(["| a |", "| b |"], p)
+    assert p.read_text() == f"intro\n{START}\n| a |\n| b |\n{END}\noutro\n"
+    q = tmp_path / "NO_MARKERS.md"
+    q.write_text("nothing here\n")
+    assert not update_readme(["| a |"], q) and q.read_text() == "nothing here\n"

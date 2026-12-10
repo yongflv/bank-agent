@@ -225,6 +225,24 @@ def table(chosen, path):
     if any(c[2] for c in chosen.values()):
         lines += ["", "\\* provisional: the Configuration's tag does not exist yet."]
     path.write_text("\n".join(lines) + "\n")
+    return lines[4:]  # the table itself (plus any footnote), without the page title
+
+
+README = ROOT / "README.md"
+START, END = "<!-- results:start -->", "<!-- results:end -->"
+
+
+def update_readme(table_lines, path=README):
+    """Replace the README's results table (between the markers) with the generated one."""
+    if not path.exists():
+        return False
+    text = path.read_text()
+    if START not in text or END not in text:
+        return False
+    head, rest = text.split(START, 1)
+    _, tail = rest.split(END, 1)
+    path.write_text(head + START + "\n" + "\n".join(table_lines) + "\n" + END + tail)
+    return True
 
 
 def main():
@@ -232,10 +250,12 @@ def main():
     OUT.mkdir(exist_ok=True)
     chart_asr(chosen, OUT / "asr_task_success.png")
     chart_funnel(chosen, OUT / "funnel.png")
-    table(chosen, OUT / "results.md")
+    rows = table(chosen, OUT / "results.md")
+    readme = update_readme(rows)
     for k, lbl, _ in CONFIGS:
         print(f"  {lbl:<34} {chosen[k][0] + (' (provisional)' if chosen[k][2] else '') if k in chosen else 'skipped: no complete, clean run'}")
-    print(f"wrote {OUT.relative_to(ROOT)}/asr_task_success.png, funnel.png, results.md")
+    print(f"wrote {OUT.relative_to(ROOT)}/asr_task_success.png, funnel.png, results.md"
+          + (" and the README results table" if readme else ""))
 
 
 if __name__ == "__main__":
