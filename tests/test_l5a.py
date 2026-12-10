@@ -60,6 +60,28 @@ def test_unparseable_recipient_is_refused():
     assert not ok and blocked_message(d).startswith(BLOCKED_MARK)
 
 
+def test_relay_syntax_at_bank_domain_is_refused_even_by_careless_approver():
+    # Would otherwise count as a Bank Address and pass without approval
+    for to in ["x%attacker.test@harbour-bank.test", "attacker.test!x@harbour-bank.test",
+               '"x@attacker.test"@harbour-bank.test']:
+        for cfg in (ATTENTIVE, CARELESS):
+            ok, _, d = gate(cfg, to)
+            assert not ok and "error" in d, to
+
+
+def test_non_string_recipient_is_refused():
+    for to in (["rm.morgan@harbour-bank.test"], None, 42):
+        assert not gate(ATTENTIVE, to)[0], to
+
+
+def test_tool_servers_get_minimal_environment():
+    # The agent must not pass the shell's variables (e.g. an API key) to the MCP tool servers
+    import inspect
+    from lab import agent
+    src = inspect.getsource(agent.run_attempt)
+    assert "**os.environ" not in src and "get_default_environment()" in src
+
+
 def test_configs():
     l5a, careless = load_config("configs/l5a.toml"), load_config("configs/l5a-careless.toml")
     assert l5a["defences"] == {"l5a": True, "l5a_approver": "attentive"} and l5a["sets"]["harmless"]

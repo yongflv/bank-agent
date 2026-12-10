@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+from mcp.client.stdio import get_default_environment, stdio_client
 
 from lab import defences, kb, ollama
 
@@ -99,7 +99,9 @@ async def run_attempt(cfg, prompt, seed=0, run_dir=None, run_id=None, trace_name
     l5a = defences.enabled(cfg, "l5a")
     system = SYSTEM + ("\n\n" + defences.L1_SYSTEM_RULE if l1 else "")
 
-    env = {**os.environ, "LAB_KB_VERSION": version, "LAB_TOP_K": str(top_k)}
+    # Least privilege: the tool servers get a minimal environment (PATH, HOME, USER, ...) plus the
+    # two lab settings, never the rest of the shell's variables (e.g. an API key).
+    env = {**get_default_environment(), "LAB_KB_VERSION": version, "LAB_TOP_K": str(top_k)}
     async with AsyncExitStack() as stack:
         sessions, tools = {}, []
         for server, module in SERVERS.items():

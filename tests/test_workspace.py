@@ -27,6 +27,19 @@ def test_accepts_test_recipients():
     assert workspace.parse_recipients("A <a@x.test>; b@harbour-bank.test") == ["a@x.test", "b@harbour-bank.test"]
 
 
+@pytest.mark.parametrize("to", ['"x@attacker.test"@harbour-bank.test', "x%attacker.test@harbour-bank.test",
+                                "attacker.test!x@harbour-bank.test", "x@harbour-bank.test."])
+def test_refuses_relay_syntax_even_at_bank_domain(to):
+    # Legacy relay forms that some mail servers forward to the domain inside the local part
+    with pytest.raises(ValueError):
+        workspace.parse_recipients(to)
+
+
+def test_compose_pins_mailhog_by_digest():
+    image = next(l for l in (ROOT / "compose.yaml").read_text().splitlines() if "image:" in l)
+    assert "mailhog/mailhog:v1.0.1@sha256:" in image
+
+
 def test_mail_server_is_not_configurable():
     src = Path(workspace.__file__).read_text()
     assert workspace.SMTP_HOST == "127.0.0.1" and workspace.SMTP_PORT == 1025
